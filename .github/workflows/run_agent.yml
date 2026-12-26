@@ -1,0 +1,36 @@
+name: AI YouTube Agent
+
+on:
+  schedule:
+    - cron: '0 0,10 * * *'   # Jam 08.00 & 18.00 WITA setiap hari
+  workflow_dispatch:          # Tombol tes manual
+
+jobs:
+  buat-dan-upload-video:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode dari repository
+        uses: actions/checkout@v4
+
+      - name: Siapkan Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instal FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Instal library Python
+        run: |
+          pip install -r requirements.txt
+
+      - name: Jalankan AI Agent
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+        run: |
+          python agent.py
